@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cek Saldo Laundry</title>
+  </head>
+  <body>
+    <h2>Tap Kartu NFC</h2>
+    <p id="status">Dekatkan kartu...</p>
+    <pre id="result"></pre>
+
+    <script>
+      const scriptURL =
+        "https://script.google.com/macros/s/AKfycbzQ0ogyV4sOjZJL1RkSCmm9HVR3DqHhw0z6HZexuWNFsQrWo_2sBy_dZgByXoWGlHm4hQ/exec";
+
+      async function scanNFC() {
+        if (!("NDEFReader" in window)) {
+          document.getElementById("status").innerText =
+            "HP tidak mendukung Web NFC";
+          return;
+        }
+
+        try {
+          const reader = new NDEFReader();
+          await reader.scan();
+
+          reader.onreading = async (event) => {
+            const uid = event.serialNumber.toLowerCase();
+
+            document.getElementById("status").innerText = "UID: " + uid;
+
+            const res = await fetch(`${scriptURL}?mode=saldo&id=${uid}`);
+            const data = await res.json();
+
+            document.getElementById("result").innerText = JSON.stringify(
+              data,
+              null,
+              2
+            );
+          };
+        } catch (err) {
+          document.getElementById("status").innerText = "Gagal scan NFC";
+        }
+      }
+
+      scanNFC();
+    </script>
+  </body>
+</html>
